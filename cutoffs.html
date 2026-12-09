@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: rgb(25, 25, 25); --dim: rgba(255,255,255,.42); --line: rgba(255,255,255,.1); --hot: 255, 82, 56; }
+  :root { --bg: rgb(25, 25, 25); --dim: rgba(255,255,255,.42); --line: rgba(255,255,255,.1); --ok: 110, 214, 150; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); }
   body {
@@ -17,38 +17,37 @@
     color: #fff; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .card { width: 100%; max-width: 860px; }
+  .card { width: 100%; max-width: 900px; }
   .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
   h1 { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.85); }
-
+  h1 span { display: block; margin-top: 4px; font-size: 11px; font-weight: 400; color: var(--dim); }
+  .ctl { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .you { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+  .you input { width: 66px; padding: 4px 8px; text-align: right; background: transparent; color: #fff; border: 1px solid var(--line); border-radius: 6px; font: 500 13px "JetBrains Mono", ui-monospace, monospace; }
+  .you input:focus { outline: none; border-color: rgba(255,255,255,.35); }
+  .you input::placeholder { color: rgba(255,255,255,.25); }
   .toggle { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
-  .toggle button {
-    appearance: none; border: 0; background: none; color: var(--dim); cursor: pointer;
-    font: 500 12px "Inter", sans-serif; padding: 5px 12px; border-radius: 6px; transition: color .15s, background .15s;
-  }
+  .toggle button { appearance: none; border: 0; background: none; color: var(--dim); cursor: pointer; font: 500 12px "Inter", sans-serif; padding: 5px 12px; border-radius: 6px; transition: color .15s, background .15s; }
   .toggle button:hover { color: #fff; }
   .toggle button[aria-pressed="true"] { color: #fff; background: rgba(255,255,255,.1); }
 
-  .head, .r {
-    display: grid; align-items: center; column-gap: 16px;
-    grid-template-columns: minmax(120px, 1.5fr) 74px 74px 120px 84px;
-  }
+  .head, .r { display: grid; align-items: center; column-gap: 16px; grid-template-columns: minmax(130px, 1.1fr) minmax(240px, 3fr) 52px 52px 60px; }
   .head { padding: 0 0 10px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--dim); border-bottom: 1px solid var(--line); }
-  .head > :not(:first-child), .r > :not(:first-child) { text-align: right; }
+  .head > :nth-child(n+3), .r > :nth-child(n+3) { text-align: right; }
+  .axis { position: relative; height: 13px; }
+  .axis span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; }
 
-  .r { padding: 14px 0 0; position: relative; }
+  .r { padding: 12px 0; border-bottom: 1px solid var(--line); }
   .inst { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.9); }
-  #rows { padding-bottom: 14px; }
-  .bar { grid-column: 1 / -1; height: 1px; margin-top: 11px; background: rgba(255,255,255,.1); }
-  .bar i { display: block; height: 100%; background: var(--c, #fff); transform-origin: left; transform: scaleX(var(--w, 0)); transition: transform .5s cubic-bezier(.2,.7,.2,1), background .3s; }
+  .sub { margin-top: 3px; font-size: 11px; color: var(--dim); }
+  .heat { position: relative; height: 26px; border-radius: 4px; }
+  .heat::after { content: ""; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); pointer-events: none; }
+  .chart { position: relative; touch-action: pan-y; }
+  .vline { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: rgba(255,255,255,.85); pointer-events: none; display: none; z-index: 2; }
   .num { font-size: 14px; color: rgba(255,255,255,.8); }
-  .num.faint { color: var(--dim); }
-  .marks { font-size: 20px; font-weight: 700; letter-spacing: -.03em; color: var(--c, #fff); transition: color .3s; }
-  .marks small { font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--dim); margin-left: 1px; }
-  .pct { font-size: 13px; color: rgba(255,255,255,.8); }
-  .pct b { font-weight: 500; color: #fff; }
+  .pv { font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: var(--dim); }
 
   .iiit { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: baseline; }
   .stats { display: flex; gap: clamp(18px, 3.5vw, 40px); justify-content: flex-end; flex-wrap: wrap; }
@@ -56,105 +55,173 @@
   .stat .v { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
   .stat .k { margin-top: 3px; font-size: 11px; color: var(--dim); }
 
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 11px; color: var(--dim); }
+  .legend i { display: block; width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(var(--ok), .95)); }
+  .note { margin-top: 10px; font-size: 11px; line-height: 1.55; color: var(--dim); }
 
   @media (max-width: 680px) {
     body { padding: 16px; }
-    .head, .r { grid-template-columns: minmax(84px, 1.4fr) 44px 46px 78px 66px; column-gap: 8px; }
-    .inst { font-size: 13px; }
-    .marks { font-size: 18px; }
+    .head { display: none; }
+    .r { grid-template-columns: 1fr auto; row-gap: 8px; }
+    .r .heat { grid-column: 1 / -1; grid-row: 2; }
+    .r .t50, .r .t90 { display: none; }
+    .r .thr { grid-column: 1 / -1; grid-row: 3; text-align: left; font-size: 12px; }
     .iiit { grid-template-columns: 1fr; }
     .stats, .stat { justify-content: flex-start; text-align: left; }
   }
+  @media (min-width: 681px) { .r .thr { display: none; } }
 </style>
 </head>
 <body>
 <div class="card">
   <header>
-    <div>
-      <h1>CSE closing ranks</h1>
-    </div>
-    <div class="toggle" role="group" aria-label="Category">
-      <button type="button" data-cat="gen" aria-pressed="true">General</button>
-      <button type="button" data-cat="obc" aria-pressed="false">OBC-NCL</button>
+    <h1>CSE closing ranks <span id="sub"></span></h1>
+    <div class="ctl">
+      <label class="you">Check a score <input id="score" type="number" min="0" max="360" placeholder="any" inputmode="numeric"></label>
+      <div class="toggle" role="group" aria-label="Category">
+        <button type="button" data-cat="gen" aria-pressed="false">General</button>
+        <button type="button" data-cat="obc" aria-pressed="true">OBC-NCL</button>
+      </div>
     </div>
   </header>
 
-  <div class="head" id="head"></div>
-  <div id="rows"></div>
+  <div class="chart" id="chart">
+    <div class="head" id="head"></div>
+    <div id="rows"></div>
+    <div class="vline" id="vline"></div>
+  </div>
 
+  <div class="legend"><span>Chance a score clears the seat</span><i></i><span>0% to 100%</span></div>
+  <p class="note" id="note"></p>
   <div id="backups"></div>
 </div>
 
 <script>
-  // gen/obc: [JoSAA last-round closing rank 2025, 2026], marks needed (official 2025 marks-vs-rank tables)
+  // need: marks the seat would have needed in each scenario = (a closing rank from 2024 / 2025 / 2026)
+  // run through (an OBC-NCL marks-vs-rank curve from 2021-2025). 15 scenarios for OBC-NCL.
+  // General has no per-year curves loaded, so its 3 scenarios only vary the closing rank (2024 / 2025 / 2026).
   const data = [
-    { n: 'IIT Bombay',    gen: { r: [66, 67],     m: 283, adv: '99.96' }, obc: { r: [54, 62],   m: 234, adv: '~99.72' } },
-    { n: 'IIT Delhi',     gen: { r: [126, 128],   m: 272, adv: '99.93' }, obc: { r: [91, 108],  m: 223, adv: '~99.62' } },
-    { n: 'IIT Madras',    gen: { r: [171, 151],   m: 269, adv: '99.92' }, obc: { r: [87, 96],   m: 226, adv: '~99.66' } },
-    { n: 'IIT Kanpur',    gen: { r: [271, 283],   m: 252, adv: '99.84' }, obc: { r: [142, 158], m: 210, adv: '~99.47' } },
-    { n: 'IIT Kharagpur', gen: { r: [466, 509],   m: 233, adv: '99.72' }, obc: { r: [212, 258], m: 193, adv: '~99.19' } },
-    { n: 'IIT Roorkee',   gen: { r: [592, 587],   m: 228, adv: '99.67' }, obc: { r: [253, 312], m: 187, adv: '~99.04' } },
-    { n: 'IIT Guwahati',  gen: { r: [792, 822],   m: 215, adv: '99.54' }, obc: { r: [336, 392], m: 178, adv: '~98.81' } },
+    { n: "IIT Bombay", gen: { r: [66, 67], adv: '99.96', need: [282.8, 283.2, 283.0] }, obc: { r: [54, 62], adv: '~99.72', need: [229.8, 189.8, 245.8, 256.8, 236.8, 228.8, 188.8, 244.8, 255.8, 235.8, 227.0, 187.0, 243.0, 254.0, 234.0] } },
+    { n: "IIT Delhi", gen: { r: [126, 128], adv: '99.93', need: [274.2, 272.4, 272.0] }, obc: { r: [91, 108], adv: '~99.62', need: [220.8, 180.8, 236.8, 247.8, 227.8, 220.3, 180.3, 236.3, 247.3, 227.3, 216.7, 176.7, 232.5, 243.5, 223.3] } },
+    { n: "IIT Madras", gen: { r: [171, 151], adv: '99.92', need: [268.0, 266.4, 269.0] }, obc: { r: [87, 96], adv: '~99.66', need: [222.4, 182.4, 238.4, 249.4, 229.4, 221.2, 181.2, 237.2, 248.2, 228.2, 219.2, 179.2, 235.2, 246.2, 226.2] } },
+    { n: "IIT Kanpur", gen: { r: [271, 283], adv: '99.84', need: [256.0, 253.5, 252.0] }, obc: { r: [142, 158], adv: '~99.47', need: [212.1, 172.1, 227.5, 238.5, 217.6, 210.2, 170.2, 225.4, 236.4, 215.2, 207.2, 167.2, 222.0, 233.0, 211.3] } },
+    { n: "IIT Kharagpur", gen: { r: [466, 509], adv: '99.72', need: [240.9, 236.6, 233.0] }, obc: { r: [212, 258], adv: '~99.19', need: [197.9, 158.0, 211.6, 223.0, 200.0, 197.5, 157.7, 211.1, 222.6, 199.6, 191.0, 152.2, 203.3, 216.6, 193.6] } },
+    { n: "IIT Roorkee", gen: { r: [592, 587], adv: '99.67', need: [235.4, 227.7, 228.0] }, obc: { r: [253, 312], adv: '~99.04', need: [194.1, 154.8, 207.1, 219.4, 196.4, 191.7, 152.8, 204.2, 217.2, 194.2, 183.8, 146.1, 194.7, 209.8, 186.7] } },
+    { n: "IIT Guwahati", gen: { r: [792, 822], adv: '99.54', need: [226.0, 216.7, 215.0] }, obc: { r: [336, 392], adv: '~98.81', need: [178.1, 142.0, 188.4, 204.1, 180.4, 181.2, 144.2, 191.8, 207.2, 183.8, 175.0, 139.7, 185.1, 201.0, 177.1] } }
   ];
   // Backups: IIIT-H has no reservation, so it is the same in both views
   const iiith = { rank: '866–1004', pct: '99.93–99.94', marks: '~240–250' };
   const backups = [
     { n: 'IIIT Hyderabad CSE', gen: iiith, obc: iiith },
+    { n: 'NIT Trichy CSE',
+      gen: { rank: '1224\u20131449', pct: '99.90\u201399.91', marks: '~230\u2013245' },
+      obc: { rank: '369\u2013434',   pct: '~99.90',        marks: '~230\u2013245' } },
     { n: 'NIT Calicut CSE',
       gen: { rank: '8428–8814', pct: '99.45–99.47', marks: '~173–190' },
       obc: { rank: '4321',      pct: '~98.95',      marks: '~153–169' } },
   ];
-  const backupsEl = document.getElementById('backups');
-  const lo = 175, hi = 285;                    // marks range driving colour (white -> hot)
-  const mix = (a, b, u) => Math.round(a + (b - a) * u);
-  const rows = document.getElementById('rows');
-  const head = document.getElementById('head');
 
-  const avg = t => { const n = t.match(/\d+/g).map(Number); return n.reduce((a, b) => a + b, 0) / n.length; };
+  const H = 3.5; // marks of fuzz around each scenario, so the curve is smooth rather than a staircase
+  const OK = [110, 214, 150];
+  const $ = id => document.getElementById(id);
+  const rowsEl = $('rows'), headEl = $('head'), noteEl = $('note'), subEl = $('sub'), backupsEl = $('backups'), scoreEl = $('score');
+  let cur = 'obc', A = 0, B = 1, pinned = null, hover = null;
 
-  function colour(m) {
-    const u = Math.min(1, Math.max(0, (m - lo) / (hi - lo)));
-    return `rgb(255,${mix(255, 82, u)},${mix(255, 56, u)})`;
+  function erf(x) { // Abramowitz-Stegun 7.1.26
+    const s = Math.sign(x); x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
   }
+  const P = (need, s) => need.reduce((a, n) => a + 0.5 * (1 + erf((s - n) / (H * Math.SQRT2))), 0) / need.length;
+  function at(need, p) { // lowest score with chance >= p
+    let lo = A - 40, hi = B + 40;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; P(need, mid) >= p ? hi = mid : lo = mid; }
+    return Math.ceil(hi);
+  }
+  const ramp = p => `rgba(${OK[0]},${OK[1]},${OK[2]},${(0.06 + 0.9 * p).toFixed(3)})`;
+  const txt = p => p < 0.005 ? '<1%' : p > 0.995 ? '>99%' : Math.round(p * 100) + '%';
 
-  function render(cat) {
-    head.innerHTML = `
-      <div>Institute</div><div>2025</div><div>2026</div>
-      <div>Percentile</div>
-      <div>Marks</div>`;
-    rows.innerHTML = data.map(d => {
-      const c = d[cat], col = colour(c.m);
-      const pct = `<div class="pct mono"><b>${c.adv}</b></div>`;
+  function render() {
+    const needs = data.flatMap(d => d[cur].need);
+    A = Math.floor(Math.min(...needs) / 10) * 10 - 10; B = Math.ceil(Math.max(...needs) / 10) * 10 + 10;
+    const ticks = []; for (let v = Math.ceil(A / 10) * 10; v <= B; v += 10) ticks.push(v);
+    headEl.innerHTML = `<div>Seat</div>
+      <div class="axis">${ticks.map(v => `<span class="mono" style="left:${(v - A) / (B - A) * 100}%">${v}</span>`).join('')}</div>
+      <div>50%</div><div>90%</div><div class="pvh">At score</div>`;
+    rowsEl.innerHTML = data.map((d, i) => {
+      const c = d[cur];
+      const stops = []; for (let v = A; v <= B; v++) stops.push(`${ramp(P(c.need, v))} ${((v - A) / (B - A) * 100).toFixed(2)}%`);
+      const t50 = at(c.need, .5), t90 = at(c.need, .9);
       return `
-      <div class="r" style="--c:${col}; --w:${(c.m / 360).toFixed(4)}">
-        <div class="inst">${d.n}</div>
-        <div class="num mono">${c.r[0]}</div>
-        <div class="num mono ${c.r[1] ? '' : 'faint'}">${c.r[1] ?? '–'}</div>
-        ${pct}
-        <div class="marks mono">${c.m}<small>+</small></div>
-        <div class="bar"><i></i></div>
+      <div class="r" data-i="${i}">
+        <div><div class="inst">${d.n}</div><div class="sub mono">${c.r[0]} → ${c.r[1]} · ${c.adv}</div></div>
+        <div class="heat" style="background:linear-gradient(90deg,${stops.join(',')})"></div>
+        <div class="num mono t50">${t50}</div><div class="num mono t90">${t90}</div>
+        <div class="pv mono">–</div>
+        <div class="thr mono sub">50% at ${t50} · 90% at ${t90}</div>
       </div>`;
     }).join('');
+    subEl.textContent = cur === 'obc'
+      ? 'OBC-NCL · rank is last-round closing rank 2025 → 2026, then percentile'
+      : 'General · rank is last-round closing rank 2025 → 2026, then percentile';
+    noteEl.textContent = cur === 'obc'
+      ? 'Each strip is the share of 15 past scenarios (5 papers, 2021\u20132025, \u00d7 3 closing-rank years, 2024\u201326) in which that score would have cleared the seat. It is a history lookup, not a forecast: the hard 2022 paper pulls the low end up, and the 15 scenarios come from only 5 distinct papers. Bombay, Delhi and Madras closing ranks sit above the curve\u2019s first point, so their marks are shifted estimates. Move the pointer anywhere on the page (or tap) to read any score; click to pin it.'
+      : 'General has no per-year marks curves loaded, so these strips only vary the closing rank (2024 / 2025 / 2026) and look much more certain than they are: paper difficulty is not in them. Treat the 90% column as a floor, not a guarantee.';
     backupsEl.innerHTML = backups.map(b => {
-      const c = b[cat];
+      const c = b[cur];
       return `
       <div class="iiit">
         <div class="inst">${b.n}</div>
         <div class="stats mono">
           <div class="stat"><div class="v">${c.rank}</div><div class="k">rank</div></div>
           <div class="stat"><div class="v">${c.pct}</div><div class="k">percentile</div></div>
-          <div class="stat"><div class="v" style="color:${colour(avg(c.marks))}">${c.marks}</div><div class="k">marks</div></div>
+          <div class="stat"><div class="v">${c.marks}</div><div class="k">marks</div></div>
         </div>
       </div>`;
     }).join('');
+    paint();
   }
 
-  const buttons = document.querySelectorAll('.toggle button');
-  buttons.forEach(b => b.addEventListener('click', () => {
-    buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    render(b.dataset.cat);
+  function paint() {
+    const s = hover ?? pinned, line = $('vline');
+    rowsEl.querySelectorAll('.r').forEach(r => {
+      const d = data[+r.dataset.i], pv = r.querySelector('.pv');
+      if (s == null) { pv.textContent = '\u2013'; pv.style.color = ''; return; }
+      const p = P(d[cur].need, s);
+      pv.textContent = txt(p);
+      pv.style.color = p < 0.05 ? 'rgba(255,255,255,.42)' : `rgb(${mixc(255, OK[0], p)},${mixc(255, OK[1], p)},${mixc(255, OK[2], p)})`;
+    });
+    const h = headEl.querySelector('.pvh'); if (h) h.textContent = s == null ? 'At score' : 'At ' + Math.round(s);
+    const heat = rowsEl.querySelector('.heat');
+    if (s == null || !heat) { line.style.display = 'none'; return; }
+    const cr = $('chart').getBoundingClientRect(), hr = heat.getBoundingClientRect();
+    const f = (Math.min(B, Math.max(A, s)) - A) / (B - A);
+    line.style.left = (hr.left - cr.left + f * hr.width) + 'px';
+    line.style.display = 'block';
+  }
+  const mixc = (a, b, u) => Math.round(a + (b - a) * u);
+
+  // the line follows the pointer anywhere on the page (x mapped onto the strips' score axis);
+  // over the number columns it simply holds its last position so the readout stays put
+  function scoreAt(e) {
+    const heat = rowsEl.querySelector('.heat'); if (!heat) return null;
+    const r = heat.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+    return f < 0 || f > 1 ? null : Math.round(A + f * (B - A));
+  }
+  document.addEventListener('pointermove', e => { const s = scoreAt(e); if (s != null) { hover = s; paint(); } });
+  document.documentElement.addEventListener('pointerleave', () => { hover = null; paint(); });
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, input, label')) return;
+    const s = scoreAt(e); if (s != null) { pinned = s; hover = null; scoreEl.value = s; paint(); }
+  });
+  window.addEventListener('resize', paint);
+  scoreEl.addEventListener('input', () => { const v = scoreEl.value; pinned = v === '' ? null : Number(v); paint(); });
+  document.querySelectorAll('.toggle button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    cur = b.dataset.cat; render();
   }));
-  render('gen');
+  render();
 </script>
 </body>
 </html>
